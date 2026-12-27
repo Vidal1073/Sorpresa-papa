@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bon Nadal, papa</title>
+<meta name="claude:search" content="Una felicitació de Nadal d’estil retro amb neu i una targeta per rascar. Es prem un botó, es rasca amb el dit i apareix un missatge sorpresa.">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--fons:#0f3b2e;--text:#fff8e7;--or:#ffd34e;--vermell:#d7263d;background:var(--fons)}
+*{box-sizing:inherit;margin:0;padding:0}
+body{background:var(--fons);color:var(--text);font:1.5rem/1.3 VT323,monospace;text-align:center;min-height:100vh}
+main{max-width:420px;margin:auto;padding:40px 20px}
+section{display:none}
+section.on{display:block}
+h1,h2{font-family:"Press Start 2P",monospace;line-height:1.6;color:var(--or);text-shadow:4px 4px 0 var(--vermell)}
+h1{font-size:1.45rem;margin:28px 0 20px}
+h2{font-size:1rem;margin-bottom:16px}
+.arbre{width:150px}
+button{font:.85rem "Press Start 2P",monospace;background:var(--vermell);color:#fff;border:0;padding:18px 22px;margin-top:32px;box-shadow:0 6px 0 #7d1023;cursor:pointer}
+button:focus-visible{outline:3px solid var(--or);outline-offset:4px}
+#skip{font:1.2rem VT323,monospace;background:none;color:var(--or);box-shadow:none;text-decoration:underline;margin-top:16px}
+.rasca{position:relative;height:240px;margin-top:24px;border:8px solid var(--vermell);outline:4px dashed var(--or);background:var(--text);color:#0f3b2e;user-select:none}
+.premi{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;font:1.05rem/1.8 "Press Start 2P",monospace;visibility:hidden}
+.premi svg{width:120px;margin-bottom:14px}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#final{color:var(--or);margin-top:24px;min-height:2em}
+.floc{position:fixed;top:-30px;color:#fff;pointer-events:none;animation:cau linear infinite}
+@keyframes cau{to{transform:translate(30px,110vh) rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.floc{display:none}}
+</style>
+</head>
+<body>
+<main>
+<section class="on" id="inici">
+  <svg class="arbre" viewBox="0 0 11 13" shape-rendering="crispEdges" aria-hidden="true">
+    <path fill="#ffd34e" d="M5 0h1v2H5zM4 1h3v1H4z"/>
+    <path fill="#3fbf6f" d="M4 2h3v2H4zM3 4h5v2H3zM2 6h7v2H2zM1 8h9v2H1z"/>
+    <path fill="#d7263d" d="M5 3h1v1H5zM3 5h1v1H3zM7 7h1v1H7zM4 9h1v1H4zM3 11h5v2H3z"/>
+    <path fill="#ffd34e" d="M6 5h1v1H6zM4 7h1v1H4zM8 9h1v1H8z"/>
+  </svg>
+  <h1>Bon Nadal,<br>papa!</h1>
+  <p>Ha arribat una missió especial des del Pol Nord.</p>
+  <button id="start">Obrir el regal</button>
+</section>
+
+<section id="joc">
+  <h2>Rasca i descobreix</h2>
+  <p>Passa el dit per la neu.</p>
+  <div class="rasca">
+    <div class="premi" aria-live="polite">
+      <svg viewBox="0 0 24 14" shape-rendering="crispEdges" aria-hidden="true">
+        <path fill="#d7263d" d="M4 0h16v7H4zM0 4h4v8H0zM20 4h4v8h-4zM4 8h16v4H4z"/>
+        <path fill="#0f3b2e" d="M2 12h3v2H2zM19 12h3v2h-3z"/>
+      </svg>
+      <p>Mira sota<br>el sofà!</p>
+    </div>
+    <canvas aria-label="Targeta per rascar"></canvas>
+  </div>
+  <p id="final" aria-live="polite"></p>
+  <button id="skip">Descobrir sense rascar</button>
+</section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const c = $('canvas'), x = c.getContext('2d');
+let fet = false, ultim = null, audio;
+
+function so(notes){
+  try{
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    notes.forEach((f,i)=>{
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i*.18;
+      o.type = 'square'; o.frequency.value = f; g.gain.value = .05;
+      o.connect(g).connect(audio.destination); o.start(t); o.stop(t+.15);
+    });
+  }catch(e){}
+}
+function neva(n){
+  for(let i=0;i<n;i++){
+    const f = document.createElement('i');
+    f.className = 'floc'; f.textContent = '❄'; f.setAttribute('aria-hidden','true');
+    f.style.cssText = `left:${Math.random()*95}vw;font-size:${10+Math.random()*16}px;animation-duration:${5+Math.random()*7}s;animation-delay:${-Math.random()*10}s`;
+    document.body.append(f);
+  }
+}
+neva(35);
+
+$('#start').onclick = () => {
+  so([659,784,1047]);
+  $('#inici').classList.remove('on');
+  $('#joc').classList.add('on');
+  c.width = c.clientWidth; c.height = c.clientHeight;
+  x.fillStyle = '#dbe9f4'; x.fillRect(0,0,c.width,c.height);
+  x.fillStyle = '#fff';
+  for(let i=0;i<350;i++) x.fillRect(Math.random()*c.width, Math.random()*c.height, 5, 5);
+  x.fillStyle = '#0f3b2e'; x.textAlign = 'center';
+  x.font = '18px "Press Start 2P", monospace';
+  x.fillText('RASCA AQUÍ', c.width/2, c.height/2+8);
+  $('.premi').style.visibility = 'visible';
+};
+
+function punt(e){
+  const r = c.getBoundingClientRect();
+  return [(e.clientX-r.left)*c.width/r.width, (e.clientY-r.top)*c.height/r.height];
+}
+function rasca(e){
+  if(!ultim || fet) return;
+  const p = punt(e);
+  x.globalCompositeOperation = 'destination-out';
+  x.lineWidth = 44; x.lineCap = 'round';
+  x.beginPath(); x.moveTo(...ultim); x.lineTo(p[0]+.1,p[1]); x.stroke();
+  ultim = p;
+}
+c.onpointerdown = e => { c.setPointerCapture(e.pointerId); ultim = punt(e); rasca(e); };
+c.onpointermove = rasca;
+c.onpointerup = c.onpointercancel = () => {
+  ultim = null;
+  const d = x.getImageData(0,0,c.width,c.height).data;
+  let buits = 0, total = 0;
+  for(let i=3;i<d.length;i+=64){ total++; if(!d[i]) buits++; }
+  if(buits/total > .45) guanya();
+};
+
+function guanya(){
+  if(fet) return;
+  fet = true;
+  c.style.display = 'none';
+  $('#skip').style.display = 'none';
+  $('#final').textContent = 'Missió desbloquejada. Bones festes!';
+  so([659,659,659,659,659,659,659,784,523,587,659]);
+  neva(50);
+}
+$('#skip').onclick = guanya;
+</script>
+</body>
+</html>
